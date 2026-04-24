@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Scanner</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1115;
+      color: #e6e8ec;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      margin: 0 0 24px;
+      letter-spacing: 0.5px;
+    }
+    .search {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 15px;
+      background: #1a1d24;
+      border: 1px solid #2a2e38;
+      color: #e6e8ec;
+      border-radius: 8px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #4c8bf5;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 15px;
+      background: #4c8bf5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { background: #3b78e0; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .card {
+      background: #1a1d24;
+      border: 1px solid #2a2e38;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid #2a2e38;
+      font-size: 14px;
+    }
+    th {
+      color: #8a90a0;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+    tr:last-child td { border-bottom: none; }
+    .signal {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .signal.BUY  { background: #143d2b; color: #4ade80; }
+    .signal.SELL { background: #3f1818; color: #f87171; }
+    .signal.HOLD { background: #2a2e38; color: #cbd0dc; }
+
+    .chart-wrap {
+      position: relative;
+      height: 300px;
+    }
+    .empty, .error, .loading {
+      text-align: center;
+      padding: 30px;
+      color: #8a90a0;
+    }
+    .error { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Stock Scanner</h1>
+
+    <form class="search" id="searchForm">
+      <input id="symbol" type="text" placeholder="Enter symbol (e.g. RELIANCE.NS, AAPL)" autocomplete="off" />
+      <button type="submit" id="searchBtn">Search</button>
+    </form>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("searchForm");
+    const input = document.getElementById("symbol");
+    const btn = document.getElementById("searchBtn");
+    const result = document.getElementById("result");
+    let chart = null;
+
+    function render(data) {
+      result.innerHTML = `
+        <div class="card">
+          <table>
+            <thead>
+              <tr><th>Symbol</th><th>Price</th><th>RSI (14)</th><th>EMA 100</th><th>Signal</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>${data.symbol}</strong></td>
+                <td>${data.price}</td>
+                <td>${data.rsi}</td>
+                <td>${data.ema100}</td>
+                <td><span class="signal ${data.signal}">${data.signal}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+        </div>
+      `;
+
+      const ctx = document.getElementById("priceChart").getContext("2d");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: data.chart.labels,
+          datasets: [{
+            label: data.symbol + " — last 30 days",
+            data: data.chart.prices,
+            borderColor: "#4c8bf5",
+            backgroundColor: "rgba(76, 139, 245, 0.15)",
+            tension: 0.3,
+            fill: true,
+            pointRadius: 2,
+            pointHoverRadius: 4,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#cbd0dc" } },
+            tooltip: { mode: "index", intersect: false },
+          },
+          scales: {
+            x: { ticks: { color: "#8a90a0", maxTicksLimit: 8 }, grid: { color: "#22262f" } },
+            y: { ticks: { color: "#8a90a0" }, grid: { color: "#22262f" } },
+          },
+        },
+      });
+    }
+
+    async function search(symbol) {
+      result.innerHTML = `<div class="loading">Loading…</div>`;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/stock?symbol=${encodeURIComponent(symbol)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          result.innerHTML = `<div class="card error">${data.error || "Something went wrong."}</div>`;
+        } else {
+          render(data);
+        }
+      } catch (e) {
+        result.innerHTML = `<div class="card error">Network error: ${e.message}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sym = input.value.trim();
+      if (sym) search(sym);
+    });
+
+    input.value = "AAPL";
+    search("AAPL");
+  </script>
+</body>
+</html>

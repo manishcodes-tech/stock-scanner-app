@@ -2,26 +2,29 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+A simple Flask stock scanner web app. Search any ticker (e.g. `RELIANCE.NS`, `AAPL`) and see the latest price, RSI(14), EMA100, a BUY/SELL/HOLD signal, and a 30-day price chart.
 
 ## Stack
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **Language**: Python 3.11
+- **Framework**: Flask
+- **Data**: yfinance (Yahoo Finance), pandas, numpy
+- **Charting**: Chart.js (CDN)
 
-## Key Commands
+## Structure
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+```
+flask_app/
+├── app.py                # Flask app + indicator math + API
+└── templates/
+    └── index.html        # Dark, centered UI with search, table, and chart
+```
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Run
+
+The "Start application" workflow runs `cd flask_app && python app.py` and serves on `0.0.0.0:$PORT` (defaults to 5000).
+
+## Endpoints
+
+- `GET /` — UI
+- `GET /api/stock?symbol=<TICKER>` — JSON: `{ symbol, price, rsi, ema100, signal, chart: { labels, prices } }`
