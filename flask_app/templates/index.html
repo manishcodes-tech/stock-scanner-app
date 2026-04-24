@@ -19,52 +19,108 @@
     }
     .container {
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
     }
     h1 {
       text-align: center;
       font-size: 28px;
-      margin: 0 0 24px;
+      margin: 0 0 28px;
       letter-spacing: 0.5px;
     }
-    .search {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-    input[type="text"] {
-      flex: 1;
-      padding: 12px 14px;
-      font-size: 15px;
-      background: #1a1d24;
-      border: 1px solid #2a2e38;
-      color: #e6e8ec;
-      border-radius: 8px;
-      outline: none;
-    }
-    input[type="text"]:focus {
-      border-color: #4c8bf5;
-    }
-    button {
-      padding: 12px 20px;
-      font-size: 15px;
-      background: #4c8bf5;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
+
+    .section-title {
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #8a90a0;
+      text-transform: uppercase;
+      margin: 0 0 10px 4px;
       font-weight: 600;
     }
-    button:hover { background: #3b78e0; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .card {
       background: #1a1d24;
       border: 1px solid #2a2e38;
       border-radius: 12px;
       padding: 20px;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
+
+    .search {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 14px;
+      font-size: 15px;
+      background: #0f1115;
+      border: 1px solid #2a2e38;
+      color: #e6e8ec;
+      border-radius: 8px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #4c8bf5; }
+
+    button {
+      padding: 12px 18px;
+      font-size: 14px;
+      background: #4c8bf5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: #3b78e0; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.ghost {
+      background: #2a2e38;
+      color: #cbd0dc;
+    }
+    button.ghost:hover { background: #353a47; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .toolbar .spacer { flex: 1; }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #0f1115;
+      border: 1px solid #2a2e38;
+      font-size: 13px;
+      color: #cbd0dc;
+    }
+    .toggle .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #6b7280;
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+      transition: all 0.2s ease;
+    }
+    .toggle.on .dot {
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.15);
+    }
+
+    .countdown {
+      font-size: 12px;
+      color: #8a90a0;
+      margin-left: 4px;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -83,6 +139,7 @@
       letter-spacing: 0.5px;
     }
     tr:last-child td { border-bottom: none; }
+
     .signal {
       display: inline-block;
       padding: 4px 12px;
@@ -94,60 +151,138 @@
     .signal.SELL { background: #3f1818; color: #f87171; }
     .signal.HOLD { background: #2a2e38; color: #cbd0dc; }
 
+    .meta {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #8a90a0;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .chart-wrap {
       position: relative;
-      height: 300px;
+      height: 320px;
     }
+
     .empty, .error, .loading {
       text-align: center;
-      padding: 30px;
+      padding: 26px;
       color: #8a90a0;
+      font-size: 14px;
     }
     .error { color: #f87171; }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #2a2e38;
+      border-top-color: #4c8bf5;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>Stock Scanner</h1>
 
-    <form class="search" id="searchForm">
-      <input id="symbol" type="text" placeholder="Enter symbol (e.g. RELIANCE.NS, AAPL)" autocomplete="off" />
-      <button type="submit" id="searchBtn">Search</button>
-    </form>
+    <!-- Search section -->
+    <div>
+      <div class="section-title">🔍 Search Stock</div>
+      <div class="card">
+        <form class="search" id="searchForm">
+          <input id="symbol" type="text"
+                 placeholder="Enter stock (e.g. RELIANCE.NS or tata steel)"
+                 autocomplete="off" />
+          <button type="submit" id="searchBtn">Search</button>
+        </form>
+        <div class="toolbar">
+          <button type="button" class="ghost" id="refreshBtn">↻ Refresh</button>
+          <div class="toggle" id="autoToggle" role="button" tabindex="0" aria-pressed="false">
+            <span class="dot"></span>
+            <span id="autoLabel">Auto-refresh: OFF</span>
+          </div>
+          <span class="countdown" id="countdown"></span>
+          <div class="spacer"></div>
+        </div>
+      </div>
+    </div>
 
-    <div id="result"></div>
+    <!-- Stock data section -->
+    <div>
+      <div class="section-title">📊 Stock Data</div>
+      <div id="dataSection" class="card">
+        <div class="empty">Search for a stock to see its data.</div>
+      </div>
+    </div>
+
+    <!-- Chart section -->
+    <div>
+      <div class="section-title">📈 Chart (Last 30 Days)</div>
+      <div id="chartSection" class="card">
+        <div class="empty">Chart will appear here after a search.</div>
+      </div>
+    </div>
   </div>
 
   <script>
     const form = document.getElementById("searchForm");
     const input = document.getElementById("symbol");
-    const btn = document.getElementById("searchBtn");
-    const result = document.getElementById("result");
-    let chart = null;
+    const searchBtn = document.getElementById("searchBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const autoToggle = document.getElementById("autoToggle");
+    const autoLabel = document.getElementById("autoLabel");
+    const countdownEl = document.getElementById("countdown");
+    const dataSection = document.getElementById("dataSection");
+    const chartSection = document.getElementById("chartSection");
 
-    function render(data) {
-      result.innerHTML = `
-        <div class="card">
-          <table>
-            <thead>
-              <tr><th>Symbol</th><th>Price</th><th>RSI (14)</th><th>EMA 100</th><th>Signal</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>${data.symbol}</strong></td>
-                <td>${data.price}</td>
-                <td>${data.rsi}</td>
-                <td>${data.ema100}</td>
-                <td><span class="signal ${data.signal}">${data.signal}</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="card">
-          <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+    let chart = null;
+    let currentSymbol = "";
+    let autoOn = false;
+    let autoTimer = null;
+    let countdownTimer = null;
+    let secondsLeft = 60;
+    const REFRESH_INTERVAL = 60;
+
+    function setLoading(target, msg) {
+      target.innerHTML = `<div class="loading"><span class="spinner"></span>${msg}</div>`;
+    }
+
+    function renderError(message) {
+      dataSection.innerHTML = `<div class="error">${message}</div>`;
+      chartSection.innerHTML = `<div class="empty">Chart will appear here after a search.</div>`;
+      if (chart) { chart.destroy(); chart = null; }
+    }
+
+    function renderData(data) {
+      dataSection.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Symbol</th><th>Price</th><th>RSI (14)</th><th>EMA 100</th><th>Signal</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>${data.symbol}</strong></td>
+              <td>${data.price}</td>
+              <td>${data.rsi}</td>
+              <td>${data.ema100}</td>
+              <td><span class="signal ${data.signal}">${data.signal}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="meta">
+          <span>Last updated: ${data.updated_at}</span>
+          <span>Showing data for <strong>${data.symbol}</strong></span>
         </div>
       `;
 
+      chartSection.innerHTML = `<div class="chart-wrap"><canvas id="priceChart"></canvas></div>`;
       const ctx = document.getElementById("priceChart").getContext("2d");
       if (chart) chart.destroy();
       chart = new Chart(ctx, {
@@ -180,32 +315,99 @@
       });
     }
 
-    async function search(symbol) {
-      result.innerHTML = `<div class="loading">Loading…</div>`;
-      btn.disabled = true;
+    async function fetchStock(symbol, { silent = false } = {}) {
+      if (!symbol) return;
+      currentSymbol = symbol;
+
+      if (!silent) {
+        setLoading(dataSection, "Fetching stock data…");
+        setLoading(chartSection, "Loading chart…");
+      }
+      searchBtn.disabled = true;
+      refreshBtn.disabled = true;
+
       try {
         const res = await fetch(`/api/stock?symbol=${encodeURIComponent(symbol)}`);
         const data = await res.json();
         if (!res.ok) {
-          result.innerHTML = `<div class="card error">${data.error || "Something went wrong."}</div>`;
+          renderError(data.error || "Invalid stock symbol. Try RELIANCE.NS or TCS.NS");
         } else {
-          render(data);
+          renderData(data);
+          input.value = data.symbol;
+          currentSymbol = data.symbol;
         }
       } catch (e) {
-        result.innerHTML = `<div class="card error">Network error: ${e.message}</div>`;
+        renderError("Network error: " + e.message);
       } finally {
-        btn.disabled = false;
+        searchBtn.disabled = false;
+        refreshBtn.disabled = false;
+        if (autoOn) resetCountdown();
       }
     }
+
+    function resetCountdown() {
+      secondsLeft = REFRESH_INTERVAL;
+      updateCountdown();
+    }
+
+    function updateCountdown() {
+      if (autoOn && currentSymbol) {
+        countdownEl.textContent = `next refresh in ${secondsLeft}s`;
+      } else {
+        countdownEl.textContent = "";
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      autoOn = true;
+      autoToggle.classList.add("on");
+      autoToggle.setAttribute("aria-pressed", "true");
+      autoLabel.textContent = "Auto-refresh: ON (60s)";
+      resetCountdown();
+      countdownTimer = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft <= 0) {
+          if (currentSymbol) fetchStock(currentSymbol, { silent: true });
+          secondsLeft = REFRESH_INTERVAL;
+        }
+        updateCountdown();
+      }, 1000);
+    }
+
+    function stopAuto() {
+      autoOn = false;
+      autoToggle.classList.remove("on");
+      autoToggle.setAttribute("aria-pressed", "false");
+      autoLabel.textContent = "Auto-refresh: OFF";
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = null;
+      countdownEl.textContent = "";
+    }
+
+    autoToggle.addEventListener("click", () => {
+      if (autoOn) stopAuto(); else startAuto();
+    });
+    autoToggle.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        autoToggle.click();
+      }
+    });
+
+    refreshBtn.addEventListener("click", () => {
+      const sym = currentSymbol || input.value.trim();
+      if (sym) fetchStock(sym);
+    });
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const sym = input.value.trim();
-      if (sym) search(sym);
+      if (sym) fetchStock(sym);
     });
 
     input.value = "AAPL";
-    search("AAPL");
+    fetchStock("AAPL");
   </script>
 </body>
 </html>
