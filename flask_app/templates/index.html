@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Scanner — Trading Dashboard</title>
+  <title>AI Trading Scanner</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
@@ -13,10 +13,10 @@
     <!-- Header -->
     <div class="header">
       <div class="brand">
-        <div class="logo">SS</div>
+        <div class="logo">AI</div>
         <div>
-          <h1>Stock Scanner</h1>
-          <div class="sub">Live signals · RSI · EMA100 · NIFTY scanner</div>
+          <h1>AI Trading Scanner</h1>
+          <div class="sub">Live signals · RSI · EMA100 · Watchlist · Telegram alerts</div>
         </div>
       </div>
       <div class="header-controls">
@@ -29,76 +29,147 @@
       </div>
     </div>
 
-    <!-- Alerts Panel -->
-    <div>
-      <div class="section-title">🔔 Alerts</div>
-      <div id="alertsBar" class="alerts-bar">
-        <div class="card empty">No alerts yet — run the scanner to detect BUY/SELL signals.</div>
-      </div>
-    </div>
+    <div class="layout">
 
-    <!-- Search -->
-    <div>
-      <div class="section-title">🔍 Search Stock</div>
-      <div class="card">
-        <form class="search" id="searchForm">
-          <input id="symbol" type="text"
-                 placeholder="Enter stock (e.g. RELIANCE.NS or tata steel)"
-                 autocomplete="off" />
-          <button type="submit" id="searchBtn">Search</button>
-          <button type="button" class="ghost" id="refreshBtn">↻ Refresh</button>
-        </form>
-      </div>
-    </div>
+      <!-- Sidebar -->
+      <aside class="sidebar">
 
-    <!-- Stock Details + Chart -->
-    <div class="grid">
-      <div>
-        <div class="section-title">📊 Stock Details</div>
-        <div id="dataSection" class="card">
-          <div class="empty">Search for a stock to see its data.</div>
+        <!-- Watchlist -->
+        <div class="card">
+          <div class="side-section">
+            <h3>📋 My Watchlist</h3>
+            <span class="badge" id="watchCount">0</span>
+          </div>
+          <div class="watchlist-add">
+            <input type="text" id="watchInput" placeholder="Add (e.g. tata steel)" />
+            <button class="small" id="watchAddBtn">Add</button>
+          </div>
+          <div id="watchlistList" class="watchlist-list">
+            <div class="watchlist-empty">No stocks yet. Add some to scan only your picks.</div>
+          </div>
         </div>
-      </div>
-      <div>
-        <div class="section-title">📈 Price Chart (30 Days)</div>
-        <div id="chartSection" class="card">
-          <div class="empty">Chart will appear here after a search.</div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Scanner -->
-    <div>
-      <div class="section-title">📈 Market Scanner (NIFTY)</div>
-      <div class="card">
-        <div class="scanner-head">
-          <div class="info" id="scannerInfo">Scanning predefined NIFTY stocks…</div>
-          <button class="ghost" id="scanBtn">↻ Run Scanner</button>
+        <!-- Telegram Alerts -->
+        <div class="card">
+          <div class="side-section">
+            <h3>🔔 Alerts Settings</h3>
+            <span class="status-pill" id="tgStatus">Not connected</span>
+          </div>
+
+          <div class="field">
+            <label for="tgToken">Telegram Bot Token</label>
+            <input type="password" id="tgToken" placeholder="123456:ABC-DEF..." />
+          </div>
+          <div class="field">
+            <label for="tgChatId">Chat ID</label>
+            <input type="text" id="tgChatId" placeholder="e.g. 123456789" />
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap: wrap;">
+            <button class="small" id="saveSettingsBtn">Save</button>
+            <button class="small ghost" id="testTgBtn">Send Test</button>
+          </div>
+
+          <div style="margin-top: 14px;" class="toggle" id="alertsToggle" role="button" tabindex="0" aria-pressed="false">
+            <span class="dot"></span>
+            <span id="alertsLabel">Telegram Alerts: OFF</span>
+          </div>
+
+          <div id="tgFeedback"></div>
+
+          <div class="hint">
+            How to set up:<br/>
+            1. Open <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> on Telegram → <code>/newbot</code> → copy the token.<br/>
+            2. Send any message to your new bot.<br/>
+            3. Open <a href="https://t.me/userinfobot" target="_blank" rel="noopener">@userinfobot</a> to get your Chat ID.<br/>
+            4. Paste both above, save, and toggle alerts ON.
+          </div>
         </div>
-        <div id="scannerSection">
-          <div class="loading"><span class="spinner"></span>Loading scanner…</div>
+      </aside>
+
+      <!-- Main -->
+      <main>
+
+        <!-- Alerts Panel -->
+        <div>
+          <div class="section-title">🔔 Live Alerts</div>
+          <div id="alertsBar" class="alerts-bar">
+            <div class="card empty">No alerts yet — run the scanner to detect BUY/SELL signals.</div>
+          </div>
         </div>
-      </div>
+
+        <!-- Search -->
+        <div>
+          <div class="section-title">🔍 Search Stock</div>
+          <div class="card">
+            <form class="search" id="searchForm">
+              <input id="symbol" type="text"
+                     placeholder="Enter stock (e.g. RELIANCE.NS or tata steel)"
+                     autocomplete="off" />
+              <button type="submit" id="searchBtn">Search</button>
+              <button type="button" class="ghost" id="refreshBtn">↻ Refresh</button>
+              <button type="button" class="ghost" id="addCurrentBtn">+ Add to watchlist</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Stock Details + Chart -->
+        <div class="grid">
+          <div>
+            <div class="section-title">📊 Stock Details</div>
+            <div id="dataSection" class="card">
+              <div class="empty">Search for a stock to see its data.</div>
+            </div>
+          </div>
+          <div>
+            <div class="section-title">📈 Price Chart (30 Days)</div>
+            <div id="chartSection" class="card">
+              <div class="empty">Chart will appear here after a search.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scanner -->
+        <div>
+          <div class="section-title">📈 Market Scanner</div>
+          <div class="card">
+            <div class="tabs">
+              <div class="tab active" data-source="nifty">NIFTY 15</div>
+              <div class="tab" data-source="watchlist">My Watchlist</div>
+            </div>
+            <div class="scanner-head">
+              <div class="info" id="scannerInfo">Scanning…</div>
+              <button class="ghost small" id="scanBtn">↻ Run Scanner</button>
+            </div>
+            <div id="scannerSection">
+              <div class="loading"><span class="spinner"></span>Loading scanner…</div>
+            </div>
+          </div>
+        </div>
+
+      </main>
     </div>
 
   </div>
 
   <script>
     // --- Element handles ---
-    const form = document.getElementById("searchForm");
-    const input = document.getElementById("symbol");
-    const searchBtn = document.getElementById("searchBtn");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const refreshAllBtn = document.getElementById("refreshAllBtn");
-    const scanBtn = document.getElementById("scanBtn");
-    const autoToggle = document.getElementById("autoToggle");
-    const autoLabel = document.getElementById("autoLabel");
-    const countdownEl = document.getElementById("countdown");
-    const dataSection = document.getElementById("dataSection");
-    const chartSection = document.getElementById("chartSection");
-    const scannerSection = document.getElementById("scannerSection");
-    const scannerInfo = document.getElementById("scannerInfo");
-    const alertsBar = document.getElementById("alertsBar");
+    const $ = (id) => document.getElementById(id);
+    const form = $("searchForm"), input = $("symbol");
+    const searchBtn = $("searchBtn"), refreshBtn = $("refreshBtn"), addCurrentBtn = $("addCurrentBtn");
+    const refreshAllBtn = $("refreshAllBtn"), scanBtn = $("scanBtn");
+    const autoToggle = $("autoToggle"), autoLabel = $("autoLabel"), countdownEl = $("countdown");
+    const dataSection = $("dataSection"), chartSection = $("chartSection");
+    const scannerSection = $("scannerSection"), scannerInfo = $("scannerInfo");
+    const alertsBar = $("alertsBar");
+    // Watchlist
+    const watchInput = $("watchInput"), watchAddBtn = $("watchAddBtn");
+    const watchlistList = $("watchlistList"), watchCount = $("watchCount");
+    // Telegram
+    const tgToken = $("tgToken"), tgChatId = $("tgChatId"), tgStatus = $("tgStatus");
+    const saveSettingsBtn = $("saveSettingsBtn"), testTgBtn = $("testTgBtn");
+    const alertsToggle = $("alertsToggle"), alertsLabel = $("alertsLabel"), tgFeedback = $("tgFeedback");
+    const tabs = document.querySelectorAll(".tab");
 
     // --- State ---
     let chart = null;
@@ -108,8 +179,10 @@
     let secondsLeft = 60;
     const REFRESH_INTERVAL = 60;
     let isFetching = false;
+    let scanSource = "nifty";
+    let alertsEnabled = false;
+    let hasToken = false;
 
-    // --- Helpers ---
     function setLoading(target, msg) {
       target.innerHTML = `<div class="loading"><span class="spinner"></span>${msg}</div>`;
     }
@@ -124,9 +197,7 @@
     function renderStock(data) {
       dataSection.innerHTML = `
         <table>
-          <thead>
-            <tr><th>Field</th><th>Value</th></tr>
-          </thead>
+          <thead><tr><th>Field</th><th>Value</th></tr></thead>
           <tbody>
             <tr><td>Symbol</td><td><strong>${data.symbol}</strong></td></tr>
             <tr><td>Price</td><td>${data.price}</td></tr>
@@ -135,11 +206,8 @@
             <tr><td>Signal</td><td><span class="signal ${data.signal}">${data.signal}</span></td></tr>
           </tbody>
         </table>
-        <div class="meta">
-          <span>Last updated: ${data.updated_at}</span>
-        </div>
+        <div class="meta"><span>Last updated: ${data.updated_at}</span></div>
       `;
-
       chartSection.innerHTML = `<div class="chart-wrap"><canvas id="priceChart"></canvas></div>`;
       const ctx = document.getElementById("priceChart").getContext("2d");
       if (chart) chart.destroy();
@@ -152,15 +220,11 @@
             data: data.chart.prices,
             borderColor: "#4c8bf5",
             backgroundColor: "rgba(76, 139, 245, 0.15)",
-            tension: 0.3,
-            fill: true,
-            pointRadius: 2,
-            pointHoverRadius: 4,
+            tension: 0.3, fill: true, pointRadius: 2, pointHoverRadius: 4,
           }],
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: {
             legend: { labels: { color: "#cbd0dc" } },
             tooltip: { mode: "index", intersect: false },
@@ -180,8 +244,7 @@
         setLoading(dataSection, "Fetching stock data…");
         setLoading(chartSection, "Loading chart…");
       }
-      searchBtn.disabled = true;
-      refreshBtn.disabled = true;
+      searchBtn.disabled = true; refreshBtn.disabled = true;
       try {
         const res = await fetch(`/api/stock?symbol=${encodeURIComponent(symbol)}`);
         const data = await res.json();
@@ -195,8 +258,7 @@
       } catch (e) {
         renderStockError("Network error: " + e.message);
       } finally {
-        searchBtn.disabled = false;
-        refreshBtn.disabled = false;
+        searchBtn.disabled = false; refreshBtn.disabled = false;
       }
     }
 
@@ -206,18 +268,25 @@
         alertsBar.innerHTML = `<div class="card empty">No BUY or SELL signals right now — market is in HOLD.</div>`;
         return;
       }
-      alertsBar.innerHTML = alerts.map(a => `
-        <div class="alert ${a.type}">
-          <span class="tag">${a.type}</span>
-          <span><strong>${a.type} signal:</strong> ${a.symbol}</span>
-        </div>
-      `).join("");
+      alertsBar.innerHTML = alerts.map(a => {
+        const sent = a.sent ? `<span class="sent">✓ Telegram sent</span>`
+                            : (a.is_new && alertsEnabled && hasToken ? `<span class="sent">⚠ send failed</span>` : "");
+        return `
+          <div class="alert ${a.type}">
+            <span class="tag">${a.type}</span>
+            <span><strong>${a.type} signal:</strong> ${a.symbol} at price ${a.price}</span>
+            ${sent}
+          </div>
+        `;
+      }).join("");
     }
 
     function renderScanner(payload) {
       const rows = payload.results || [];
       if (rows.length === 0) {
-        scannerSection.innerHTML = `<div class="empty">No data returned. Try again later.</div>`;
+        const msg = payload.empty_reason || "No data returned. Try again later.";
+        scannerSection.innerHTML = `<div class="empty">${msg}</div>`;
+        scannerInfo.textContent = `Source: ${payload.source}`;
         return;
       }
       const body = rows.map(r => `
@@ -239,14 +308,15 @@
           </table>
         </div>
       `;
-      scannerInfo.textContent = `Scanned ${payload.count} stocks · ${payload.scanned_at}`;
+      const label = payload.source === "watchlist" ? "your watchlist" : "NIFTY 15";
+      scannerInfo.textContent = `Scanned ${payload.count} stocks from ${label} · ${payload.scanned_at}`;
     }
 
     async function runScanner({ silent = false } = {}) {
-      if (!silent) setLoading(scannerSection, "Scanning NIFTY stocks…");
+      if (!silent) setLoading(scannerSection, "Scanning stocks…");
       scanBtn.disabled = true;
       try {
-        const res = await fetch("/api/scan");
+        const res = await fetch(`/api/scan?source=${scanSource}`);
         const data = await res.json();
         if (!res.ok) {
           scannerSection.innerHTML = `<div class="error">${data.error || "Scanner failed."}</div>`;
@@ -261,7 +331,6 @@
       }
     }
 
-    // --- Refresh-all (single + scanner together) ---
     async function refreshAll({ silent = false } = {}) {
       if (isFetching) return;
       isFetching = true;
@@ -279,13 +348,8 @@
     }
 
     // --- Auto refresh ---
-    function resetCountdown() {
-      secondsLeft = REFRESH_INTERVAL;
-      updateCountdown();
-    }
-    function updateCountdown() {
-      countdownEl.textContent = autoOn ? `next refresh in ${secondsLeft}s` : "";
-    }
+    function resetCountdown() { secondsLeft = REFRESH_INTERVAL; updateCountdown(); }
+    function updateCountdown() { countdownEl.textContent = autoOn ? `next refresh in ${secondsLeft}s` : ""; }
     function startAuto() {
       stopAuto();
       autoOn = true;
@@ -312,6 +376,99 @@
       countdownEl.textContent = "";
     }
 
+    // --- Watchlist ---
+    function renderWatchlist(symbols) {
+      watchCount.textContent = symbols.length;
+      if (symbols.length === 0) {
+        watchlistList.innerHTML = `<div class="watchlist-empty">No stocks yet. Add some to scan only your picks.</div>`;
+        return;
+      }
+      watchlistList.innerHTML = symbols.map(s => `
+        <div class="watchlist-item">
+          <span class="sym">${s}</span>
+          <button class="danger-ghost" data-remove="${s}">Remove</button>
+        </div>
+      `).join("");
+      watchlistList.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const sym = btn.getAttribute("data-remove");
+          const res = await fetch(`/api/watchlist/${encodeURIComponent(sym)}`, { method: "DELETE" });
+          const data = await res.json();
+          renderWatchlist(data.symbols);
+          if (scanSource === "watchlist") runScanner();
+        });
+      });
+    }
+    async function loadWatchlist() {
+      const res = await fetch("/api/watchlist");
+      const data = await res.json();
+      renderWatchlist(data.symbols);
+    }
+    async function addToWatchlist(sym) {
+      if (!sym) return;
+      watchAddBtn.disabled = true;
+      try {
+        const res = await fetch("/api/watchlist", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ symbol: sym }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          tgFeedback.innerHTML = `<div class="error" style="padding:6px 0;">${data.error || "Could not add."}</div>`;
+          setTimeout(() => tgFeedback.innerHTML = "", 3000);
+        } else {
+          renderWatchlist(data.symbols);
+          watchInput.value = "";
+          if (scanSource === "watchlist") runScanner();
+        }
+      } finally {
+        watchAddBtn.disabled = false;
+      }
+    }
+
+    // --- Telegram settings ---
+    function renderSettings(s) {
+      alertsEnabled = !!s.alerts_enabled;
+      hasToken = !!s.has_token;
+      tgChatId.value = s.telegram_chat_id || "";
+      tgToken.value = "";
+      tgToken.placeholder = hasToken ? "•••••••• (saved — leave blank to keep)" : "123456:ABC-DEF...";
+      tgStatus.textContent = (hasToken && s.telegram_chat_id) ? "Connected" : "Not connected";
+      tgStatus.classList.toggle("connected", hasToken && !!s.telegram_chat_id);
+
+      if (alertsEnabled) {
+        alertsToggle.classList.add("on");
+        alertsToggle.setAttribute("aria-pressed", "true");
+        alertsLabel.textContent = "Telegram Alerts: ON";
+      } else {
+        alertsToggle.classList.remove("on");
+        alertsToggle.setAttribute("aria-pressed", "false");
+        alertsLabel.textContent = "Telegram Alerts: OFF";
+      }
+    }
+    async function loadSettings() {
+      const res = await fetch("/api/settings");
+      renderSettings(await res.json());
+    }
+    async function saveSettings(partial) {
+      const res = await fetch("/api/settings", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(partial),
+      });
+      renderSettings(await res.json());
+    }
+    async function testTelegram() {
+      tgFeedback.innerHTML = `<div class="loading" style="padding:8px 0;"><span class="spinner"></span>Sending…</div>`;
+      const res = await fetch("/api/telegram/test", { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        tgFeedback.innerHTML = `<div class="success">✓ ${data.message}</div>`;
+      } else {
+        tgFeedback.innerHTML = `<div class="error" style="padding:6px 0;">${data.error || "Failed."}</div>`;
+      }
+      setTimeout(() => tgFeedback.innerHTML = "", 5000);
+    }
+
     // --- Events ---
     autoToggle.addEventListener("click", () => { autoOn ? stopAuto() : startAuto(); });
     autoToggle.addEventListener("keydown", (e) => {
@@ -328,11 +485,48 @@
       const sym = input.value.trim();
       if (sym) fetchStock(sym);
     });
+    addCurrentBtn.addEventListener("click", () => {
+      const sym = (currentSymbol || input.value).trim();
+      if (sym) addToWatchlist(sym);
+    });
+
+    watchAddBtn.addEventListener("click", () => addToWatchlist(watchInput.value.trim()));
+    watchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); addToWatchlist(watchInput.value.trim()); }
+    });
+
+    tabs.forEach(t => t.addEventListener("click", () => {
+      tabs.forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      scanSource = t.getAttribute("data-source");
+      runScanner();
+    }));
+
+    saveSettingsBtn.addEventListener("click", () => {
+      const payload = {
+        telegram_chat_id: tgChatId.value.trim(),
+      };
+      const tokenVal = tgToken.value.trim();
+      if (tokenVal) payload.telegram_bot_token = tokenVal;
+      saveSettings(payload).then(() => {
+        tgFeedback.innerHTML = `<div class="success">✓ Settings saved</div>`;
+        setTimeout(() => tgFeedback.innerHTML = "", 2500);
+      });
+    });
+    testTgBtn.addEventListener("click", testTelegram);
+    alertsToggle.addEventListener("click", () => {
+      saveSettings({ alerts_enabled: !alertsEnabled });
+    });
+    alertsToggle.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alertsToggle.click(); }
+    });
 
     // --- Initial load ---
     input.value = "RELIANCE.NS";
     fetchStock("RELIANCE.NS");
     runScanner();
+    loadWatchlist();
+    loadSettings();
   </script>
 </body>
 </html>
