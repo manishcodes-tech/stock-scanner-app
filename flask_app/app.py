@@ -55,7 +55,7 @@ def normalize_symbol(raw: str) -> str:
         return cleaned
     if cleaned in COMMON_INDIAN_STOCKS:
         return COMMON_INDIAN_STOCKS[cleaned]
-    return cleaned
+    return cleaned + ".NS"
 
 
 # --- Watchlist storage ------------------------------------------------------
